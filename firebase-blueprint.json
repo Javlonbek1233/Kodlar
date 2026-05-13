@@ -1,0 +1,77 @@
+{
+  "entities": {
+    "Threat": {
+      "title": "Threat",
+      "description": "Represents a security threat detected by the system.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "type": "string" },
+        "severity": { "enum": ["Low", "Medium", "High", "Critical"], "type": "string" },
+        "target": { "type": "string" },
+        "timestamp": { "format": "date-time", "type": "string" },
+        "description": { "type": "string" }
+      },
+      "required": ["id", "type", "severity", "target", "timestamp"]
+    },
+    "Scan": {
+      "title": "Security Scan",
+      "description": "A vulnerability scan result.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "target": { "type": "string" },
+        "findings": { "type": "string" },
+        "severity": { "enum": ["None", "Low", "Medium", "High"], "type": "string" },
+        "timestamp": { "format": "date-time", "type": "string" }
+      },
+      "required": ["id", "target", "findings", "severity", "timestamp"]
+    },
+    "Activity": {
+      "title": "User Activity",
+      "description": "Logs of user actions in the system.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "action": { "type": "string" },
+        "resource": { "type": "string" },
+        "timestamp": { "format": "date-time", "type": "string" },
+        "ip": { "type": "string" }
+      },
+      "required": ["id", "userId", "action", "timestamp"]
+    },
+    "FirewallRule": {
+      "title": "Firewall Rule",
+      "description": "A rule governing network traffic.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "action": { "enum": ["ALLOW", "BLOCK"], "type": "string" },
+        "port": { "type": "number" },
+        "protocol": { "enum": ["TCP", "UDP", "ICMP"], "type": "string" },
+        "status": { "enum": ["Active", "Inactive"], "type": "string" }
+      },
+      "required": ["id", "name", "action", "port", "protocol", "status"]
+    }
+  },
+  "firestore": {
+    "/threats/{threatId}": {
+      "description": "Collection of detected security threats.",
+      "schema": "Threat"
+    },
+    "/scans/{scanId}": {
+      "description": "Collection of vulnerability scan results.",
+      "schema": "Scan"
+    },
+    "/activity_logs/{logId}": {
+      "description": "Collection of user activity logs.",
+      "schema": "Activity"
+    },
+    "/firewall_rules/{ruleId}": {
+      "description": "Collection of active firewall rules.",
+      "schema": "FirewallRule"
+    }
+  }
+}

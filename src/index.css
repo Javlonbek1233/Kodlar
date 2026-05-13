@@ -1,0 +1,61 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-slate-950: #020617;
+  --color-slate-900: #0f172a;
+  --color-cyan-500: #06b6d4;
+  --color-cyan-400: #22d3ee;
+}
+
+:root {
+  --neon-cyan: #22d3ee;
+  --neon-pink: #f472b6;
+  --neon-blue: #3b82f6;
+  --bg-dark: #020617;
+  --glass-bg: rgba(15, 23, 42, 0.5);
+  --glass-border: rgba(34, 211, 238, 0.2);
+}
+
+body {
+  background-color: var(--bg-dark);
+  color: #e2e8f0;
+  overflow: hidden;
+}
+
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--glass-border);
+}
+
+.neon-border {
+  box-shadow: 0 0 15px rgba(34, 211, 238, 0.3);
+}
+
+.cyber-grid {
+  background-image: linear-gradient(rgba(34, 211, 238, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34, 211, 238, 0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: rgba(2, 6, 23, 0.5);
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(34, 211, 238, 0.3);
+  border-radius: 2px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--neon-cyan);
+}

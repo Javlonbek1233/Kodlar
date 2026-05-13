@@ -1,0 +1,6 @@
+{
+  "name": "Aegis Cyber Intelligence",
+  "description": "Futuristic AI-powered cybersecurity dashboard with real-time threat monitoring, live attack maps, and vulnerability scanning.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["AI Security Scanner", "Live Attack Map", "Real-time Threat Monitoring"]
+}

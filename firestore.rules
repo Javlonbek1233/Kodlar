@@ -1,0 +1,124 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // 0. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 3. Primitive Definitions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isEmailVerified() {
+      return request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'xaitboyjava@gmail.com'
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // -------------------------------------------------------------------------
+    // 1. Threats
+    // -------------------------------------------------------------------------
+    function isValidThreat(data) {
+      return data.keys().hasAll(['id', 'type', 'severity', 'target', 'timestamp']) &&
+             data.keys().size() == 5 &&
+             data.id is string && data.id.size() <= 128 &&
+             data.type is string && data.type.size() <= 64 &&
+             data.severity in ['Low', 'Medium', 'High', 'Critical'] &&
+             data.target is string && data.target.size() <= 128 &&
+             data.timestamp == request.time;
+    }
+
+    match /threats/{threatId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn() && resource.data.severity != null; // Query enforcer
+      allow create: if isAdmin() && isValidThreat(incoming());
+      allow update: if isAdmin() && isValidThreat(incoming()) && (
+        incoming().diff(existing()).affectedKeys().hasOnly(['severity', 'target'])
+      );
+      allow delete: if isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. Scans
+    // -------------------------------------------------------------------------
+    function isValidScan(data) {
+      return data.keys().hasAll(['id', 'target', 'findings', 'severity', 'timestamp']) &&
+             data.keys().size() == 5 &&
+             data.id is string && data.id.size() <= 128 &&
+             data.target is string && data.target.size() <= 256 &&
+             data.findings is string && data.findings.size() <= 10000 &&
+             data.severity in ['None', 'Low', 'Medium', 'High'] &&
+             data.timestamp == request.time;
+    }
+
+    match /scans/{scanId} {
+      allow read: if isSignedIn();
+      allow create: if isAdmin() && isValidScan(incoming());
+      allow delete: if isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. Activity Logs
+    // -------------------------------------------------------------------------
+    function isValidActivity(data) {
+      return data.keys().hasAll(['id', 'userId', 'action', 'timestamp']) &&
+             data.id is string && data.id.size() <= 128 &&
+             data.userId == request.auth.uid &&
+             data.action is string && data.action.size() <= 128 &&
+             data.timestamp == request.time;
+    }
+
+    match /activity_logs/{logId} {
+      allow get: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && isValidActivity(incoming());
+      // Logs are immutable
+      allow update, delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. Firewall Rules
+    // -------------------------------------------------------------------------
+    function isValidFirewallRule(data) {
+      return data.keys().hasAll(['id', 'name', 'action', 'port', 'protocol', 'status']) &&
+             data.keys().size() == 6 &&
+             data.id is string &&
+             data.name is string && data.name.size() <= 64 &&
+             data.action in ['ALLOW', 'BLOCK'] &&
+             data.port is int && data.port >= 1 && data.port <= 65535 &&
+             data.protocol in ['TCP', 'UDP', 'ICMP'] &&
+             data.status in ['Active', 'Inactive'];
+    }
+
+    match /firewall_rules/{ruleId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isAdmin() && (request.method == 'create' ? isValidFirewallRule(incoming()) : isValidFirewallRule(incoming()));
+    }
+
+    // 5. Admins Collection
+    match /admins/{adminId} {
+      allow read: if isSignedIn() && (request.auth.uid == adminId || isAdmin());
+      allow write: if false; // Admins must be set manually for security
+    }
+  }
+}
